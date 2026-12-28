@@ -1,0 +1,9 @@
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment: {LAN_IP: "${LAN_IP:?add LAN_IP to .env}"}
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", "caddy:/data"]
+    ports: ["443:443"]
+    depends_on: [web]
+volumes: {caddy: {}}

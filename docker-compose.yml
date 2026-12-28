@@ -1,0 +1,23 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment: {POSTGRES_USER: aoems, POSTGRES_PASSWORD: "${DB_PASSWORD:?}", POSTGRES_DB: aoems}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: {test: ["CMD-SHELL", "pg_isready -U aoems"], interval: 5s, retries: 10}
+  api:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql+psycopg://aoems:${DB_PASSWORD}@db/aoems
+      TEMP_PASSWORD: ${TEMP_PASSWORD:-123456}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?}
+      UNIVERSITY_NAME: ${UNIVERSITY_NAME:-}
+      UNIVERSITY_ADDRESS: ${UNIVERSITY_ADDRESS:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+    depends_on: {db: {condition: service_healthy}}
+  web:
+    build: ./frontend
+    ports: ["3000:3000"]
+    depends_on: [api]
+volumes: {pgdata: {}}
